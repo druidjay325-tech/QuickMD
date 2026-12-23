@@ -44,7 +44,9 @@ export default function AboutProject({
   const locale = useLocale();
   const card = useRef<HTMLDivElement>(null);
   const [view, setView] = useState<"about" | "support">("about");
-  const supportAvailable = locale === "zh-CN";
+  const supportAvailable =
+    locale === "zh-CN" &&
+    (info.support.links.length > 0 || info.support.qrCodes.length > 0);
   const activeView = supportAvailable ? view : "about";
   useEffect(() => {
     if (!supportAvailable) setView("about");
@@ -222,32 +224,26 @@ export default function AboutProject({
           ) : (
             <>
               <p className="project-summary">{supportMessage}</p>
-              {info.support.links.length || info.support.qrCodes.length ? (
-                <>
-                  <div className="project-links">
-                    {info.support.links.map((link) => (
-                      <button
-                        type="button"
-                        key={link.label + link.url}
-                        className="settings-btn"
-                        onClick={() => void openLink(link.url)}
-                      >
-                        {link.label}
-                      </button>
-                    ))}
-                  </div>
-                  <div className="project-qr-codes">
-                    {info.support.qrCodes.map((code) => (
-                      <figure key={code.image}>
-                        <img src={code.image} alt={code.label} loading="lazy" />
-                        <figcaption>{code.label}</figcaption>
-                      </figure>
-                    ))}
-                  </div>
-                </>
-              ) : (
-                <p className="project-placeholder">{tr("about.pending")}</p>
-              )}
+              <div className="project-links">
+                {info.support.links.map((link) => (
+                  <button
+                    type="button"
+                    key={link.label + link.url}
+                    className="settings-btn"
+                    onClick={() => void openLink(link.url)}
+                  >
+                    {link.label}
+                  </button>
+                ))}
+              </div>
+              <div className="project-qr-codes">
+                {info.support.qrCodes.map((code) => (
+                  <figure key={code.image}>
+                    <img src={code.image} alt={code.label} loading="lazy" />
+                    <figcaption>{code.label}</figcaption>
+                  </figure>
+                ))}
+              </div>
               <button
                 type="button"
                 className="project-text-link"
