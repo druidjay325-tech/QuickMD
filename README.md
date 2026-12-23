@@ -152,6 +152,6 @@ QuickMD is built around capturing a thought before organizing it: the scratchpad
 
 To contribute, start with the [development guide](docs/development.md) and [contribution guidelines](CONTRIBUTING.md). See the [changelog (Chinese)](CHANGELOG.md) for version changes. Follow the [security policy](SECURITY.md) for security reports.
 
-If QuickMD helps you capture a few good ideas, share it with someone who could use it, or leave a Star. Author contact details are under **Settings → About QuickMD**. The optional support entry is currently available only in the Simplified Chinese interface.
+If QuickMD helps you capture a few good ideas, share it with someone who could use it, or leave a Star. Author contact details are under **Settings → About QuickMD**.
 
 Source code is licensed under [MIT](LICENSE). Third-party components and assets retain their own licenses; see [third-party notices](THIRD_PARTY_NOTICES.md).

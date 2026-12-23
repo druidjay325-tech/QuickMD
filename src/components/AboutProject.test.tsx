@@ -10,6 +10,7 @@ import { beforeEach, afterEach, expect, it, vi } from "vitest";
 import AboutProject, { type ProjectInformation } from "./AboutProject";
 import { checkVersionUpdate, openProjectLink } from "../commands";
 import i18n from "../i18n";
+import information from "../projectInfo.json";
 import metadata from "../../package.json";
 
 vi.mock("../commands", () => ({
@@ -129,29 +130,47 @@ it("shows selectable email text without launching mail, while support links stil
   fireEvent.click(screen.getByRole("button", { name: "Support page" }));
   expect(openProjectLink).toHaveBeenCalledWith("https://example.com/support");
 });
-it("shows the exact Chinese support copy and removes the support route when switching language", async () => {
+it("keeps contact and update controls but hides support with the shipped configuration", async () => {
   await i18n.changeLanguage("zh-CN");
-  const close = vi.fn();
-  render(<AboutProject onClose={close} />);
-  fireEvent.click(screen.getByRole("button", { name: "支持作者" }));
-  expect(
-    screen.getByText(
-      "如果 QuickMD 为你留住了好点子，欢迎打赏作者一点token钱，助力作者早日灵活就业。支持完全自愿。",
-    ),
-  ).toBeTruthy();
-  fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" });
-  expect(screen.getByRole("dialog", { name: "关于本项目" })).toBeTruthy();
-  fireEvent.click(screen.getByRole("button", { name: "支持作者" }));
-  await act(async () => {
-    await i18n.changeLanguage("en");
-  });
-  expect(screen.getByRole("dialog", { name: "About QuickMD" })).toBeTruthy();
-  expect(
-    screen.queryByRole("button", { name: "Support the author" }),
-  ).toBeNull();
+  render(<AboutProject onClose={() => {}} />);
+  expect(screen.getByText("联系作者")).toBeTruthy();
+  expect(screen.getByRole("button", { name: "检查版本更新" })).toBeTruthy();
+  expect(screen.queryByRole("button", { name: "支持作者" })).toBeNull();
   expect(screen.queryByText(/token钱/)).toBeNull();
-  expect(close).not.toHaveBeenCalled();
-  expect(
-    screen.getByRole("button", { name: "Check for updates" }),
-  ).toBeTruthy();
 });
+it.each([
+  { links: [{ label: "Support", url: "https://example.com" }], qrCodes: [] },
+  { links: [], qrCodes: [{ label: "Scan", image: "/support/author.png" }] },
+])(
+  "opens Chinese support with either channel and closes it on language change ($links, $qrCodes)",
+  async (channels) => {
+    await i18n.changeLanguage("zh-CN");
+    const close = vi.fn();
+    const info = {
+      ...information,
+      support: { ...information.support, ...channels },
+    };
+    render(<AboutProject onClose={close} info={info} />);
+    fireEvent.click(screen.getByRole("button", { name: "支持作者" }));
+    expect(
+      screen.getByText(
+        "如果 QuickMD 为你留住了好点子，欢迎打赏作者一点token钱，助力作者早日灵活就业。支持完全自愿。",
+      ),
+    ).toBeTruthy();
+    fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" });
+    expect(screen.getByRole("dialog", { name: "关于本项目" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "支持作者" }));
+    await act(async () => {
+      await i18n.changeLanguage("en");
+    });
+    expect(screen.getByRole("dialog", { name: "About QuickMD" })).toBeTruthy();
+    expect(
+      screen.queryByRole("button", { name: "Support the author" }),
+    ).toBeNull();
+    expect(screen.queryByText(/token钱/)).toBeNull();
+    expect(close).not.toHaveBeenCalled();
+    expect(
+      screen.getByRole("button", { name: "Check for updates" }),
+    ).toBeTruthy();
+  },
+);

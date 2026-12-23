@@ -20,15 +20,6 @@
       "en": ""
     },
     "links": [],
-    "qrCodes": [
-      {
-        "label": "微信",
-        "image": "/support/Wechat.png"
-      },
-      {
-        "label": "支付宝",
-        "image": "/support/Alipay.jpg"
-      }
-    ]
+    "qrCodes": []
   }
 }
